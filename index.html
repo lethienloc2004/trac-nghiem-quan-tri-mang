@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ Thống Thi Trắc Nghiệm - Quản Trị Mạng</title>
+  <meta name="description" content="Phần mềm thi trắc nghiệm Quản trị mạng: ngân hàng 176 câu hỏi có đáp án chuẩn, đề thi thật 60 câu, tự động đảo đáp án, thời gian linh hoạt do người dùng chọn.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">QTM</div>
+      <div class="brand-text">
+        <h1 class="brand-title">HỆ THỐNG THI TRẮC NGHIỆM TRÊN MÁY TÍNH</h1>
+        <p class="brand-subtitle">Học phần: Quản trị mạng • Ngân hàng 176 câu chuẩn</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-icon" id="sound-toggle-btn" type="button" title="Bật / Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">
+        🔊
+      </button>
+      <button class="theme-toggle" id="theme-toggle-btn" type="button" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ sáng tối">
+        ☀️
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+
+    <!-- ==========================================
+         SCREEN 1: LOBBY / SELECTION SCREEN
+         ========================================== -->
+    <section id="screen-lobby" class="screen active">
+      <!-- Compact Hero Banner -->
+      <div class="hero-banner">
+        <span class="hero-kicker">Phòng thi mô phỏng trực tuyến</span>
+        <h2 class="hero-title">KỲ THI TRẮC NGHIỆM — QUẢN TRỊ MẠNG</h2>
+        <p class="hero-desc">
+          Mỗi đề thi chuẩn gồm <strong>60 câu hỏi</strong> trích xuất từ ngân hàng 176 câu của học phần, tự động đảo phương án đáp án như thi thật. Thời gian làm bài linh hoạt do thí sinh tự chọn.
+        </p>
+        <div class="stats-badges">
+          <div class="stat-badge">
+            <span>📚 Ngân hàng:</span> <span class="num">176 Câu</span>
+          </div>
+          <div class="stat-badge">
+            <span>📝 Đề chuẩn:</span> <span class="num">60 Câu</span>
+          </div>
+          <div class="stat-badge">
+            <span>⏱ Thời gian:</span> <span class="num" id="hero-duration-badge">60 phút</span>
+          </div>
+          <div class="stat-badge">
+            <span>🎯 Thang điểm:</span> <span class="num">10.0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <!-- Left Column: Student Info & Settings -->
+        <div class="card settings-card">
+          <div class="card-header">
+            <h3 class="card-title">⚙️ Cấu Hình Bài Thi</h3>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="student-name">Họ và tên thí sinh</label>
+            <input type="text" id="student-name" class="form-control" placeholder="Nhập họ tên thí sinh" value="Nguyễn Văn A">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="student-id">Mã số sinh viên</label>
+              <input type="text" id="student-id" class="form-control" placeholder="VD: SV2026" value="SV2026-QTM">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="student-class">Lớp / Khoa</label>
+              <input type="text" id="student-class" class="form-control" placeholder="VD: CNTT" value="KTPM - CNTT">
+            </div>
+          </div>
+
+          <!-- Flexible Exam Duration Picker -->
+          <div class="form-group duration-picker">
+            <label class="form-label">⏱ Thời gian làm bài (tự chọn)</label>
+            <div class="duration-pills" id="duration-presets" role="group" aria-label="Chọn nhanh thời gian thi">
+              <button type="button" class="duration-pill" data-minutes="30">30 phút</button>
+              <button type="button" class="duration-pill" data-minutes="45">45 phút</button>
+              <button type="button" class="duration-pill active" data-minutes="60">60 phút</button>
+              <button type="button" class="duration-pill" data-minutes="90">90 phút</button>
+              <button type="button" class="duration-pill" data-minutes="0">∞ Tự do</button>
+            </div>
+            <div class="custom-duration-row">
+              <label class="custom-duration-label" for="custom-duration-input">Hoặc tự nhập thời gian:</label>
+              <div class="custom-duration-input-wrap">
+                <input type="number" id="custom-duration-input" class="form-control duration-input" min="1" max="300" step="1" value="60" placeholder="VD: 50">
+                <span class="duration-unit">phút</span>
+              </div>
+            </div>
+            <p class="duration-hint">Nhập số phút bất kỳ từ 1–300, hoặc chọn &ldquo;∞ Tự do&rdquo;.</p>
+          </div>
+
+          <!-- Test Mode -->
+          <div class="form-group">
+            <label class="form-label">🎯 Chế độ làm bài</label>
+            <div class="mode-selector">
+              <div class="mode-option selected" data-mode="exam" role="button" tabindex="0">
+                <div class="mode-option-title">🎓 Thi Thật</div>
+                <div class="mode-option-desc">Tự động đảo đáp án • Chấm điểm sau khi nộp</div>
+              </div>
+              <div class="mode-option" data-mode="practice" role="button" tabindex="0">
+                <div class="mode-option-title">💡 Ôn Luyện</div>
+                <div class="mode-option-desc">Hiện đáp án xanh & giải thích ngay tức thì</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shuffle Switches -->
+          <div class="form-group">
+            <label class="form-label">🔀 Ngẫu nhiên &amp; Xáo trộn</label>
+            <div class="toggle-list">
+              <label class="toggle-item" for="shuffle-questions-toggle">
+                <span class="toggle-copy">
+                  <strong>Đảo thứ tự câu hỏi</strong>
+                  <small>Tránh học thuộc theo vị trí câu</small>
+                </span>
+                <span class="switch">
+                  <input type="checkbox" id="shuffle-questions-toggle">
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </span>
+              </label>
+              <label class="toggle-item" for="shuffle-options-toggle">
+                <span class="toggle-copy">
+                  <strong>Đảo phương án A, B, C, D</strong>
+                  <small>Tự động bật khi Thi Thật / Đề Ngẫu Nhiên</small>
+                </span>
+                <span class="switch">
+                  <input type="checkbox" id="shuffle-options-toggle" checked>
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="lobby-actions">
+            <button id="btn-start-exam" type="button" class="btn btn-primary btn-lg">
+              🚀 VÀO THI BỘ ĐỀ ĐÃ CHỌN
+            </button>
+            <button id="btn-quick-random-exam" type="button" class="btn btn-accent btn-lg">
+              🎲 THI NGAY ĐỀ NGẪU NHIÊN 60 CÂU
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Exam Sets + Recent History -->
+        <div class="lobby-right-col">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">📑 Chọn Bộ Đề Thi (Chuẩn 60 Câu)</h3>
+              <span class="card-header-hint">Nhấn để chọn đề</span>
+            </div>
+
+            <div class="exam-sets" id="exam-sets-container">
+              <!-- Dynamic Exam Set Cards inserted via JavaScript -->
+            </div>
+
+            <div class="info-callout">
+              <strong>💡 Lưu ý phòng thi</strong>
+              <ul>
+                <li>Đề thi có cả câu chọn 1 đáp án và câu chọn nhiều đáp án (Câu 122 chọn 3, Câu 128 chọn 2).</li>
+                <li>Nhấn vào hình ảnh sơ đồ để phóng to rõ hơn khi làm bài hoặc xem lại.</li>
+                <li>Hỗ trợ phím tắt nhanh: <strong>A–F</strong> hoặc <strong>1–6</strong> chọn đáp án, <strong>←/→</strong> chuyển câu, <strong>F</strong> cắm cờ.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Recent Attempts Card -->
+          <div class="card history-card" id="history-card">
+            <div class="card-header">
+              <h3 class="card-title">🕒 Lịch Sử Thi Gần Đây</h3>
+              <button type="button" id="btn-clear-history" class="btn-text-danger" hidden>Xóa lịch sử</button>
+            </div>
+            <div id="history-list" class="history-list">
+              <!-- Dynamic recent attempts rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 2: EXAM TESTING SCREEN (PHÒNG THI)
+         ========================================== -->
+    <section id="screen-exam" class="screen">
+      <!-- Slim Top Progress Bar -->
+      <div class="exam-top-progress" aria-hidden="true">
+        <div id="exam-top-progress-fill" class="exam-top-progress-fill"></div>
+      </div>
+
+      <!-- Exam Info & Timer Header -->
+      <div class="exam-header">
+        <div class="exam-info-header">
+          <span id="exam-title-header" class="exam-info-title">Đề số 01: Đại cương Mạng, IPv4 &amp; Thiết bị cơ bản</span>
+          <span id="exam-user-header" class="exam-info-user">Thí sinh: Nguyễn Văn A (SV2026-QTM)</span>
+        </div>
+
+        <div id="exam-timer" class="timer-box" aria-live="polite">
+          <span aria-hidden="true">⏱</span>
+          <span id="timer-display">60:00</span>
+        </div>
+
+        <div class="exam-header-actions">
+          <button id="btn-return-lobby-exam" type="button" class="btn btn-secondary btn-sm">
+            🏠 Trang chủ
+          </button>
+          <button id="btn-submit-exam" type="button" class="btn btn-warning btn-sm">
+            📤 Nộp bài thi
+          </button>
+        </div>
+      </div>
+
+      <!-- Exam Layout: Question + Palette -->
+      <div class="exam-layout">
+        <!-- Main Question Card -->
+        <div class="question-card">
+          <div class="question-top-bar">
+            <div class="question-badges">
+              <span id="question-current-index" class="question-badge">Câu 1 / 60</span>
+              <span id="question-bank-id" class="question-bank-id">Đề cương #1</span>
+              <span id="question-badge-type" class="question-type-pill">Chọn 1 đáp án</span>
+            </div>
+            <button id="btn-flag-question" type="button" class="question-flag-btn">
+              ☆ Đánh dấu cờ
+            </button>
+          </div>
+
+          <!-- Question Content -->
+          <div id="question-text" class="question-text">
+            Nội dung câu hỏi đang tải...
+          </div>
+
+          <!-- Question Diagram / Image Area -->
+          <div id="question-diagram-area"></div>
+
+          <!-- Options List -->
+          <div id="options-list" class="options-list">
+            <!-- Dynamic Options inserted here -->
+          </div>
+
+          <!-- Instant Feedback (Practice Mode) -->
+          <div id="instant-feedback-area"></div>
+
+          <!-- Question Navigation -->
+          <div class="question-nav-bar">
+            <button id="btn-prev-question" type="button" class="btn btn-secondary">
+              ⬅ Câu trước
+            </button>
+            <span class="shortcut-hint">Phím tắt: A–F chọn • ←/→ chuyển câu • F cắm cờ</span>
+            <button id="btn-next-question" type="button" class="btn btn-primary">
+              Câu tiếp theo ➡
+            </button>
+          </div>
+        </div>
+
+        <!-- Sidebar Question Palette -->
+        <aside class="palette-card">
+          <h4 class="palette-title">Danh Sách Câu Hỏi</h4>
+
+          <div class="palette-progress">
+            <div class="progress-info">
+              <span>Đã trả lời:</span>
+              <span id="progress-answered-count">0 / 60</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="progress-bar-fill" class="progress-bar-fill"></div>
+            </div>
+          </div>
+
+          <div class="palette-legend">
+            <div class="legend-item">
+              <span class="legend-dot dot-unanswered"></span>
+              <span>Chưa làm</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot dot-answered"></span>
+              <span>Đã làm</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot dot-flagged"></span>
+              <span>Cắm cờ ★</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot dot-current"></span>
+              <span>Đang xem</span>
+            </div>
+          </div>
+
+          <div id="palette-grid" class="palette-grid">
+            <!-- 60 grid buttons generated via JS -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 3: RESULT & REVIEW SCREEN
+         ========================================== -->
+    <section id="screen-result" class="screen">
+      <!-- Score Hero Card -->
+      <div class="result-header-card">
+        <div id="result-evaluation-badge" class="result-badge pass">XUẤT SẮC (A+)</div>
+
+        <!-- Circular SVG Score Ring -->
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="score-ring-bg" cx="60" cy="60" r="52"></circle>
+            <circle id="score-ring-progress" class="score-ring-fg" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="score-ring-center">
+            <span id="result-score-display" class="score-num">9.5</span>
+            <span class="score-scale">/ 10</span>
+          </div>
+        </div>
+
+        <p class="result-subtitle">KẾT QUẢ BÀI THI TRẮC NGHIỆM — QUẢN TRỊ MẠNG</p>
+
+        <div class="result-metrics">
+          <div class="metric-box">
+            <div id="result-correct-count" class="metric-val correct">58 / 60</div>
+            <div class="metric-lbl">Câu trả lời đúng</div>
+          </div>
+          <div class="metric-box">
+            <div id="result-wrong-count" class="metric-val wrong">2</div>
+            <div class="metric-lbl">Câu sai</div>
+          </div>
+          <div class="metric-box">
+            <div id="result-unanswered-count" class="metric-val skipped">0</div>
+            <div class="metric-lbl">Chưa trả lời</div>
+          </div>
+          <div class="metric-box">
+            <div id="result-duration-text" class="metric-val">28 phút 40 giây</div>
+            <div class="metric-lbl">Thời gian hoàn thành</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-return-lobby-result" type="button" class="btn btn-primary">
+            🏠 Về trang chủ chọn đề
+          </button>
+          <button id="btn-retake-exam" type="button" class="btn btn-secondary">
+            🔄 Làm lại đề này
+          </button>
+          <button id="btn-new-random-exam" type="button" class="btn btn-accent">
+            🎲 Đề ngẫu nhiên mới (60 câu)
+          </button>
+          <button id="btn-print-review" type="button" class="btn btn-secondary">
+            🖨 In / Xuất PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Review Section -->
+      <div class="review-section">
+        <div class="review-controls">
+          <h3 class="review-section-title">
+            🔍 Xem Lại Chi Tiết Bài Làm &amp; Đáp Án Chuẩn
+          </h3>
+
+          <div class="review-filter-tabs">
+            <button type="button" class="filter-tab active" data-filter="all">Tất cả (<span id="count-all">0</span>)</button>
+            <button type="button" class="filter-tab" data-filter="correct">✓ Đúng (<span id="count-correct">0</span>)</button>
+            <button type="button" class="filter-tab" data-filter="wrong">✗ Sai (<span id="count-wrong">0</span>)</button>
+            <button type="button" class="filter-tab" data-filter="unanswered">Chưa làm (<span id="count-unanswered">0</span>)</button>
+            <button type="button" class="filter-tab" data-filter="flagged">★ Cắm cờ (<span id="count-flagged">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="review-legend-banner">
+          <span aria-hidden="true">★</span>
+          <span><strong>Chú thích:</strong> Các phương án tô nền xanh lá chính là đáp án chính xác của câu hỏi. Nhấn vào sơ đồ/ảnh để phóng to.</span>
+        </div>
+
+        <!-- Review Cards Container -->
+        <div id="review-cards-container" class="review-cards-list">
+          <!-- Dynamic Review Cards generated via JS -->
+        </div>
+
+        <!-- Bottom Return to Home Button -->
+        <div class="review-bottom-actions">
+          <button id="btn-return-lobby-bottom" type="button" class="btn btn-primary btn-lg">
+            🏠 QUAY VỀ TRANG CHỦ CHỌN ĐỀ KHÁC
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <span>Ôn thi Quản trị mạng • Ngân hàng 176 câu hỏi trắc nghiệm</span>
+    <span class="footer-sep">•</span>
+    <span>Chạy tĩnh Offline &amp; GitHub Pages</span>
+  </footer>
+
+  <!-- CONFIRM SUBMISSION MODAL -->
+  <div id="confirm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-content">
+      <h3 id="confirm-modal-title" class="modal-title">Xác Nhận Nộp Bài Thi</h3>
+      <p class="modal-text">Bạn có chắc chắn muốn nộp bài thi ngay bây giờ? Sau khi nộp, hệ thống sẽ chấm điểm và khóa bài làm của bạn.</p>
+
+      <div class="modal-stats">
+        <div>• Số câu đã làm: <strong id="modal-answered-count" class="text-success">0</strong> câu</div>
+        <div>• Số câu chưa làm: <strong id="modal-remaining-count" class="text-danger">0</strong> câu</div>
+        <div>• Số câu đánh dấu cờ xem lại: <strong id="modal-flagged-count" class="text-warning">0</strong> câu</div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" type="button" class="btn btn-secondary">Quay lại làm tiếp</button>
+        <button id="btn-modal-confirm" type="button" class="btn btn-warning">Đồng ý nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX MODAL -->
+  <div id="image-modal" class="modal-overlay image-modal-overlay" role="dialog" aria-modal="true" aria-label="Phóng to hình ảnh sơ đồ">
+    <div class="image-modal-content">
+      <button id="btn-close-image-modal" type="button" class="image-modal-close" title="Đóng (Esc)" aria-label="Đóng ảnh">✕</button>
+      <img id="image-modal-img" src="" alt="Phóng to sơ đồ câu hỏi">
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
